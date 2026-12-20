@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Loader from "@/components/Loader";
+import { loadMtpPackages, mtpDestinationImages } from "@/lib/travel-api";
 import { motion } from "framer-motion";
 
 export const Packages = () => {
@@ -17,10 +18,9 @@ export const Packages = () => {
   useEffect(() => {
     const fetchPackages = async () => {
       try {
-        const response = await fetch("https://mtp-backend-45q8.onrender.com/places");
-        if (!response.ok) throw new Error("Failed to load packages");
-        const data = await response.json();
-        setPackages(data.places[0] || {});
+        const grouped = await loadMtpPackages();
+        setPackages(grouped);
+        setActiveTab((current) => grouped[current]?.length ? current : Object.keys(grouped)[0] || "Kerala");
       } catch (err) {
         setError(err.message);
       } finally {
@@ -122,8 +122,8 @@ export const Packages = () => {
                     viewport={{ once: true, amount: 0.2 }}
                   >
                     <img
-                      src={pkg.image}
-                      alt={pkg.title}
+                      src={mtpDestinationImages[activeTab]}
+                      alt={`${activeTab} travel inspiration`}
                       className="w-full h-48 object-cover"
                       loading="lazy"
                     />
@@ -142,12 +142,13 @@ export const Packages = () => {
                       <p className="text-gray-500 text-sm line-clamp-2">
                         {pkg.route}
                       </p>
+                      <p className="text-xs text-gray-500 mt-1">Destination imagery for inspiration</p>
                       <div className="flex justify-between items-center mt-auto">
                         <p className="text-green-600 font-bold">{pkg.price}</p>
                         <button
                           className="bg-green-600 text-white px-4 py-2 text-sm rounded-lg transition-all hover:bg-green-700"
                           onClick={() =>
-                            router.push(`/package-details/${activeTab}/${pkg.key}`)
+                            router.push(`/package-details/${encodeURIComponent(pkg.state)}/${encodeURIComponent(pkg.key)}`)
                           }
                         >
                           Explore
