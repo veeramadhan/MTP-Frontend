@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import BookingEnquiryForm from "./BookingEnquiryForm";
 import { generateTripPDF } from "@/lib/generatePDF";
 
 const CATEGORY_LABELS = {
@@ -192,6 +193,8 @@ export default function StepPreview({ data, onBack }) {
           </motion.div>
         )}
       </div>
+
+      <BookingEnquiryForm data={data} />
 
       <div className="mt-8 flex flex-col sm:flex-row justify-between gap-4">
         <button
